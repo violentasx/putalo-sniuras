@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#04081d" />
+  <title>Putalo Sniuras</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Animated Vegas Strip + Underwater Lagoon Backdrop -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <div id="app" class="app-shell">
+    <!-- Top Marquee Logo & Dual Fisherman Progress Trails -->
+    <header class="top-header">
+      <div class="logo-marquee" id="logo-marquee">
+        <div class="logo-lights" aria-hidden="true"></div>
+        <div class="logo-inner">
+          <span class="logo-kicker">VEGAS EDITION • 1000×</span>
+          <h1 class="logo-title">
+            <span class="logo-bigbass">PUTALO</span>
+            <span class="logo-vegas">SNIURAS</span>
+            <span class="logo-1000">1000</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Dual Blue & Red Fisherman Trails (Active during Free Spins) -->
+      <section class="fs-hud hidden" id="fs-hud" aria-live="polite">
+        <div class="fs-trail trail-blue" id="trail-blue">
+          <div class="trail-header">
+            <span class="trail-badge blue">BLUE WILD</span>
+            <span class="trail-mult" id="blue-mult-label">1×</span>
+          </div>
+          <div class="trail-steps" id="blue-steps"></div>
+          <div class="trail-levels">
+            <span data-lvl="1">2×</span>
+            <span data-lvl="2">3×</span>
+            <span data-lvl="3">10×</span>
+          </div>
+        </div>
+
+        <div class="fs-center-pill" id="fs-center-pill">
+          <div class="fs-mode-tag" id="fs-mode-tag">FREE SPINS</div>
+          <div class="fs-counter-row">
+            <div class="fs-stat">
+              <span class="fs-stat-lbl">SPINS LEFT</span>
+              <span class="fs-stat-val" id="fs-spins-left">15</span>
+            </div>
+            <div class="fs-divider"></div>
+            <div class="fs-stat">
+              <span class="fs-stat-lbl">TOTAL WIN</span>
+              <span class="fs-stat-val gold" id="fs-total-win">€0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fs-trail trail-red" id="trail-red">
+          <div class="trail-header">
+            <span class="trail-badge red">RED WILD</span>
+            <span class="trail-mult" id="red-mult-label">1×</span>
+          </div>
+          <div class="trail-steps" id="red-steps"></div>
+          <div class="trail-levels">
+            <span data-lvl="1">2×</span>
+            <span data-lvl="2">3×</span>
+            <span data-lvl="3">10×</span>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <!-- Main Stage: Left Buy/Ante Panel + Center 5x3 Reels -->
+    <main class="stage-main">
+      <!-- Left Side Feature Controls -->
+      <aside class="side-panel" id="side-panel" aria-label="Feature Buy and Ante Bet">
+        <button class="feature-card buy-standard" id="btn-buy-fs" type="button">
+          <span class="fc-tag">100× BET</span>
+          <span class="fc-title">BUY FREE<br>SPINS</span>
+          <span class="fc-price" id="buy-fs-price">€200.00</span>
+        </button>
+
+        <button class="feature-card buy-super" id="btn-buy-super" type="button">
+          <span class="fc-tag super">450× • 3 WILDS</span>
+          <span class="fc-title">BUY SUPER<br>FREE SPINS</span>
+          <span class="fc-price" id="buy-super-price">€900.00</span>
+        </button>
+
+        <button class="feature-card ante-card" id="btn-ante" type="button" aria-pressed="false">
+          <span class="fc-tag ante">DOUBLE CHANCE</span>
+          <span class="fc-title">ANTE BET</span>
+          <span class="ante-sub" id="ante-bet-cost">BET €3.00</span>
+          <span class="ante-toggle-pill" id="ante-pill">OFF</span>
+        </button>
+      </aside>
+
+      <!-- 5x3 Reel Cabinet -->
+      <section class="cabinet-wrap" id="cabinet-wrap" aria-label="Slot Machine Reels">
+        <div class="cabinet-frame" id="cabinet-frame">
+          <!-- Neon Vegas Marquee Border Bulbs -->
+          <div class="marquee-bulbs top" aria-hidden="true"></div>
+          <div class="marquee-bulbs bottom" aria-hidden="true"></div>
+
+          <!-- 5 Reels Grid -->
+          <div class="reels-viewport" id="reels-viewport">
+            <div class="reel-col" data-reel="0"><div class="reel-strip"></div></div>
+            <div class="bubble-divider" aria-hidden="true"></div>
+            <div class="reel-col" data-reel="1"><div class="reel-strip"></div></div>
+            <div class="bubble-divider" aria-hidden="true"></div>
+            <div class="reel-col" data-reel="2"><div class="reel-strip"></div></div>
+            <div class="bubble-divider" aria-hidden="true"></div>
+            <div class="reel-col" data-reel="3"><div class="reel-strip"></div></div>
+            <div class="bubble-divider" aria-hidden="true"></div>
+            <div class="reel-col" data-reel="4"><div class="reel-strip"></div></div>
+
+            <!-- Paylines SVG Overlay -->
+            <svg class="payline-svg" id="payline-svg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+            <!-- VFX Layer (Hooks, Dynamite, Bazooka, Flying Cash Orbs) -->
+            <div class="vfx-layer" id="vfx-layer" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Inline Modifier / Retrigger Toast Banner -->
+        <div class="feature-banner hidden" id="feature-banner" role="status" aria-live="assertive"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Pragmatic Play Control Bar -->
+    <footer class="control-bar">
+      <div class="ctrl-left">
+        <button class="icon-btn" id="btn-settings" type="button" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-sound" type="button" title="Toggle Sound" aria-label="Toggle Sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-info" type="button" title="Paytable & Rules" aria-label="Paytable and Rules">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-fullscreen" type="button" title="Fullscreen" aria-label="Toggle Fullscreen">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="15 3 21 3 21 9"/>
+            <polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
+
+        <div class="readouts">
+          <div class="readout-box">
+            <span class="readout-lbl">CREDIT</span>
+            <span class="readout-val" id="credit-val">€1,000.00</span>
+          </div>
+          <div class="readout-box">
+            <span class="readout-lbl">BET <span class="ante-chip hidden" id="ante-chip">+50%</span></span>
+            <span class="readout-val" id="bet-val">€2.00</span>
+          </div>
+          <button class="topup-btn hidden" id="btn-topup" type="button" title="Refill demo balance">+€1,000</button>
+        </div>
+      </div>
+
+      <div class="ctrl-center">
+        <div class="win-ticker" id="win-ticker" aria-live="polite">
+          <span class="ticker-sub" id="ticker-sub">HOLD SPACE FOR TURBO SPIN</span>
+          <span class="ticker-win hidden" id="ticker-win">WIN €0.00</span>
+        </div>
+      </div>
+
+      <div class="ctrl-right">
+        <button class="bet-step-btn" id="btn-bet-down" type="button" aria-label="Decrease bet">−</button>
+
+        <button class="spin-btn" id="btn-spin" type="button" aria-label="Spin reels">
+          <svg class="spin-arrows" viewBox="0 0 64 64" width="44" height="44" fill="none">
+            <path d="M49 23A19 19 0 0 0 16 19" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+            <polygon points="48,12 56,26 41,25" fill="currentColor"/>
+            <path d="M15 41A19 19 0 0 0 48 45" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+            <polygon points="16,52 8,38 23,39" fill="currentColor"/>
+          </svg>
+          <span class="spin-stop-icon hidden">■</span>
+        </button>
+
+        <button class="bet-step-btn" id="btn-bet-up" type="button" aria-label="Increase bet">+</button>
+
+        <button class="auto-btn" id="btn-autoplay" type="button">
+          <span id="autoplay-label">AUTOPLAY</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Full-Screen Splash Overlays (Bonus Intro, Bonus Outro, Big Win Celebration) -->
+  <div class="overlay hidden" id="splash-overlay" role="dialog" aria-modal="true">
+    <div class="splash-card" id="splash-card">
+      <div class="splash-kicker" id="splash-kicker">CONGRATULATIONS!</div>
+      <div class="splash-title" id="splash-title">15 FREE SPINS</div>
+      <div class="splash-body" id="splash-body">Collect Blue & Red Fishermen to retrigger +10 Free Spins & up to 10× Multipliers!</div>
+      <div class="splash-amount hidden" id="splash-amount">€0.00</div>
+      <button class="splash-cta" id="splash-cta" type="button">PRESS ANYWHERE TO CONTINUE</button>
+    </div>
+  </div>
+
+  <!-- Native <dialog> Modals -->
+  <!-- 1. Paytable & Game Rules -->
+  <dialog class="modal-dialog paytable-dialog" id="modal-info">
+    <div class="modal-head">
+      <h2>PUTALO SNIURAS — PAYTABLE & RULES</h2>
+      <button class="modal-close" data-close type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-payouts" role="tab" aria-selected="true" type="button">SYMBOLS</button>
+      <button class="tab-btn" data-tab="tab-features" role="tab" aria-selected="false" type="button">FREE SPINS & 1000×</button>
+      <button class="tab-btn" data-tab="tab-lines" role="tab" aria-selected="false" type="button">10 PAYLINES & INFO</button>
+    </div>
+    <div class="modal-body">
+      <div class="tab-pane active" id="tab-payouts">
+        <p class="modal-note">All symbol payouts below scale dynamically to your current base bet (<strong id="pt-current-bet">€2.00</strong>). Wins pay left to right on adjacent reels.</p>
+        <div class="paytable-grid" id="paytable-grid"></div>
+      </div>
+
+      <div class="tab-pane" id="tab-features">
+        <div class="rules-grid">
+          <div class="rule-card">
+            <h3>🎯 SCATTER & FREE SPINS</h3>
+            <p>Land <strong>3, 4, or 5</strong> Jumping Bass Scatters anywhere to win <strong>15, 20, or 25 Free Spins</strong>. Landing 2 Scatters in Base Game can randomly trigger a <strong>Nudge Respin</strong> or <strong>Hook Rescue</strong> to pull in a 3rd Scatter!</p>
+          </div>
+          <div class="rule-card">
+            <h3>🐟 MONEY FISH UP TO 1,000×</h3>
+            <p>Fish symbols carry cash values of <strong>2×, 5×, 10×, 15×, 20×, 25×, 50×, 100×, 200×, 500×, or 1,000×</strong> your total bet! During Free Spins, every Fisherman Wild reels in all visible Fish values.</p>
+          </div>
+          <div class="rule-card">
+            <h3>🔵🔴 DUAL FISHERMEN TRAILS</h3>
+            <p>Both <strong>Blue</strong> and <strong>Red Vegas Fishermen</strong> appear in Free Spins, each filling their own progressive trail! Every <strong>4th wild</strong> of the same color awards <strong>+10 Free Spins</strong> and boosts that color's multiplier: <strong>2× → 3× → 10×</strong>. Land both colors together to collect all fish twice!</p>
+          </div>
+          <div class="rule-card">
+            <h3>⚡ SUPER FREE SPINS (450×)</h3>
+            <p>Buy Super Free Spins for 450× bet to lower the retrigger requirement from 4 wilds down to only <strong>3 Wilds per level</strong> on both Blue and Red trails, with boosted high-value Money Fish!</p>
+          </div>
+          <div class="rule-card">
+            <h3>💥 RANDOM MODIFIERS</h3>
+            <p>In Free Spins, if Fisherman Wild(s) land with no Fish, <strong>Dynamite</strong> or a <strong>Vegas Bazooka</strong> can randomly explode symbols into Money Fish. If Fish land with no Fisherman, a <strong>Golden Hook</strong> can pull up a Fisherman Wild!</p>
+          </div>
+          <div class="rule-card">
+            <h3>🏆 MAX WIN 15,000×</h3>
+            <p>Maximum win is capped at <strong>15,000× total bet</strong>. Theoretical RTP: <strong>96.53%</strong> • Volatility: <strong>Medium</strong> • Grid: <strong>5×3, 10 Fixed Paylines</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-lines">
+        <p class="modal-note">All wins pay strictly from leftmost reel to right along these 10 fixed paylines.</p>
+        <div class="paylines-visual" id="paylines-visual"></div>
+        <div class="specs-strip">
+          <span><strong>RTP:</strong> 96.53%</span>
+          <span><strong>MAX WIN:</strong> 15,000×</span>
+          <span><strong>VOLATILITY:</strong> MEDIUM</span>
+          <span><strong>BET RANGE:</strong> €0.10 – €250.00</span>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 2. Bonus Buy Confirmation -->
+  <dialog class="modal-dialog buy-dialog" id="modal-buy">
+    <div class="modal-head">
+      <h2 id="buy-modal-title">BUY FREE SPINS</h2>
+      <button class="modal-close" data-close type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body center-body">
+      <p class="buy-desc" id="buy-modal-desc"></p>
+      <div class="buy-price-big" id="buy-modal-price">€200.00</div>
+      <p class="buy-warn hidden" id="buy-modal-warn">Insufficient balance for this feature buy.</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" data-close type="button">CANCEL</button>
+        <button class="btn-primary" id="btn-confirm-buy" type="button">BUY & PLAY</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 3. Autoplay Modal -->
+  <dialog class="modal-dialog small-dialog" id="modal-autoplay">
+    <div class="modal-head">
+      <h2>AUTOPLAY SETTINGS</h2>
+      <button class="modal-close" data-close type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-lbl">NUMBER OF SPINS</label>
+      <div class="auto-counts" id="auto-counts">
+        <button class="pill-choice" data-spins="10" type="button">10</button>
+        <button class="pill-choice active" data-spins="25" type="button">25</button>
+        <button class="pill-choice" data-spins="50" type="button">50</button>
+        <button class="pill-choice" data-spins="100" type="button">100</button>
+      </div>
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <span>Quick Spin</span>
+          <input type="checkbox" id="auto-quick" />
+        </label>
+        <label class="toggle-row">
+          <span>Turbo Spin</span>
+          <input type="checkbox" id="auto-turbo" />
+        </label>
+        <label class="toggle-row">
+          <span>Stop if Bonus Feature Triggers</span>
+          <input type="checkbox" id="auto-stop-bonus" checked />
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" data-close type="button">CANCEL</button>
+        <button class="btn-primary" id="btn-start-auto" type="button">START AUTOPLAY</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 4. Settings Modal -->
+  <dialog class="modal-dialog small-dialog" id="modal-settings">
+    <div class="modal-head">
+      <h2>SYSTEM SETTINGS</h2>
+      <button class="modal-close" data-close type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <span>Sound Effects</span>
+          <input type="checkbox" id="set-sfx" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Ambient Vegas Music</span>
+          <input type="checkbox" id="set-music" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Quick Spin</span>
+          <input type="checkbox" id="set-quick" />
+        </label>
+        <label class="toggle-row">
+          <span>Battery Saver</span>
+          <input type="checkbox" id="set-lowpower" />
+        </label>
+      </div>
+      <div class="modal-actions spaced">
+        <button class="btn-secondary" id="btn-reset-balance" type="button">RESET CREDIT (€1,000)</button>
+        <button class="btn-primary" data-close type="button">DONE</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/symbols.js" defer></script>
+  <script src="js/math.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/background.js" defer></script>
+  <script src="js/game.js" defer></script>
+</body>
+</html>
