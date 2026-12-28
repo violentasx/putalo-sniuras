@@ -55,9 +55,8 @@ window.BBV.MATH = (function () {
     }
 
     if (isFreeSpins && isSuper) {
-      baseWeights.WILD_BLUE *= 1.22;
-      baseWeights.WILD_RED *= 1.22;
-      baseWeights.FISH *= 1.15;
+      baseWeights.WILD *= 0.92;
+      baseWeights.FISH *= 1.05;
     }
 
     const grid = [];
@@ -92,7 +91,7 @@ window.BBV.MATH = (function () {
   }
 
   function isWild(id) {
-    return id === 'WILD_BLUE' || id === 'WILD_RED';
+    return id === 'WILD';
   }
 
   /**
@@ -280,7 +279,7 @@ window.BBV.MATH = (function () {
             const pos = shuffled[i];
             const cell = i < fishCount
               ? makeCell('FISH', isSuper)
-              : makeCell(pickSymbol(C.FS_WEIGHTS, ['WILD_BLUE', 'WILD_RED', 'FISH']), isSuper);
+              : makeCell(pickSymbol(C.FS_WEIGHTS, ['WILD', 'FISH']), isSuper);
             newGrid[pos.reel][pos.row] = cell;
             if (i < fishCount) targets.push({ reel: pos.reel, row: pos.row, cell });
           }
@@ -296,14 +295,13 @@ window.BBV.MATH = (function () {
         const nonFish = findPositions(newGrid, c => c.id !== 'FISH');
         if (nonFish.length > 0) {
           const target = nonFish[Math.floor(Math.random() * nonFish.length)];
-          const wildType = Math.random() < 0.5 ? 'WILD_BLUE' : 'WILD_RED';
-          newGrid[target.reel][target.row] = { id: wildType };
+          newGrid[target.reel][target.row] = { id: 'WILD' };
           return {
             type: 'HOOK',
             newGrid,
             hookReel: target.reel,
             hookRow: target.row,
-            wildType
+            wildType: 'WILD'
           };
         }
       }
@@ -313,36 +311,23 @@ window.BBV.MATH = (function () {
   }
 
   /**
-   * Evaluate Dual Fisherman Fish Money collection during Free Spins.
+   * Evaluate Single Fisherman (Žvejas) Fish Money collection during Free Spins.
    */
-  function evaluateFishCollection(grid, blueMult, redMult) {
+  function evaluateFishCollection(grid, activeMult) {
     const fishes = findPositions(grid, c => c.id === 'FISH');
-    const blueWilds = findPositions(grid, c => c.id === 'WILD_BLUE');
-    const redWilds = findPositions(grid, c => c.id === 'WILD_RED');
+    const wilds = findPositions(grid, c => c.id === 'WILD');
 
     const totalFishMult = fishes.reduce((acc, f) => acc + (f.cell.fishMult || 0), 0);
     const collections = [];
     let totalCollectMult = 0;
 
     if (fishes.length > 0) {
-      for (const bw of blueWilds) {
-        const gain = totalFishMult * blueMult;
+      for (const w of wilds) {
+        const gain = totalFishMult * activeMult;
         totalCollectMult += gain;
         collections.push({
-          color: 'blue',
-          wildPos: { reel: bw.reel, row: bw.row },
-          mult: blueMult,
-          fishSumMult: totalFishMult,
-          totalMult: gain
-        });
-      }
-      for (const rw of redWilds) {
-        const gain = totalFishMult * redMult;
-        totalCollectMult += gain;
-        collections.push({
-          color: 'red',
-          wildPos: { reel: rw.reel, row: rw.row },
-          mult: redMult,
+          wildPos: { reel: w.reel, row: w.row },
+          mult: activeMult,
           fishSumMult: totalFishMult,
           totalMult: gain
         });
@@ -351,8 +336,7 @@ window.BBV.MATH = (function () {
 
     return {
       fishes,
-      blueWilds,
-      redWilds,
+      wilds,
       totalFishMult,
       collections,
       totalCollectMult

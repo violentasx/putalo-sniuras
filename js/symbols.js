@@ -26,9 +26,8 @@ window.BBV.SYMBOLS_SVG = (function () {
     // Money Symbol (2x - 1000x)
     FISH:     encodeURI(BASE + 'rBVaE2LdHnKAE9h0AANSm1WUxLg641.jpg'),
 
-    // Dual Collector Wilds (Free Spins)
-    WILD_BLUE: encodeURI(BASE + 'gettyimages-2206442784-612x612.jpg'),
-    WILD_RED:  encodeURI(BASE + 'images (6).jpeg')
+    // Animated Fisherman Wild (Free Spins)
+    WILD:     encodeURI(BASE + 'zvejys.gif')
   };
 
   const SCATTER_IMGS = [
@@ -132,14 +131,11 @@ window.BBV.SYMBOLS_SVG = (function () {
       </div>`;
   }
 
-  function renderWild(color) {
-    const isRed = color === 'red';
-    const src = isRed ? IMG_MAP.WILD_RED : IMG_MAP.WILD_BLUE;
-    const badgeCls = isRed ? 'sym-badge-wild-red' : 'sym-badge-wild-blue';
+  function renderWild() {
     return `
-      <div class="sym-img-card wild-tier wild-${color}">
-        <img class="sym-photo" src="${src}" alt="${isRed ? 'Red' : 'Blue'} Collector Wild" loading="eager" draggable="false" />
-        <div class="sym-badge ${badgeCls}">${isRed ? 'RED WILD' : 'BLUE WILD'}</div>
+      <div class="sym-img-card wild-tier wild-zvejys">
+        <img class="sym-photo wild-gif" src="${IMG_MAP.WILD}" alt="Žvejas Wild" loading="eager" draggable="false" />
+        <div class="sym-badge sym-badge-wild">ŽVEJAS WILD</div>
       </div>`;
   }
 
@@ -160,10 +156,8 @@ window.BBV.SYMBOLS_SVG = (function () {
         return renderCard(symbolId);
       case 'SCATTER':
         return renderScatter(opts.scatterVariant || 1);
-      case 'WILD_BLUE':
-        return renderWild('blue');
-      case 'WILD_RED':
-        return renderWild('red');
+      case 'WILD':
+        return renderWild();
       default:
         return '';
     }

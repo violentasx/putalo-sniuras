@@ -50,11 +50,13 @@ window.BBV.CONFIG = {
     5: 25
   },
 
-  // Dual Fisherman Progression Levels
-  LEVEL_MULTIPLIERS: [1, 2, 3, 10], // Base (0), Level 1 (2x), Level 2 (3x), Level 3 (10x)
+  // Single Fisherman Progression Levels:
+  // Base (1x) -> 5 wilds (+10 spins, 2x) -> 10 wilds (+10 spins, 4x) -> 15 wilds (+10 spins, 8x) -> 20 wilds (+10 spins, 10x)
+  LEVEL_MULTIPLIERS: [1, 2, 4, 8, 10],
+  MAX_LEVEL: 4,
   RETRIGGER_SPINS: 10,
-  WILDS_PER_LEVEL_STANDARD: 4,
-  WILDS_PER_LEVEL_SUPER: 3, // Super Free Spins: only 3 wilds to retrigger!
+  WILDS_PER_LEVEL_STANDARD: 5,
+  WILDS_PER_LEVEL_SUPER: 3, // Super Free Spins: only 3 wilds per level!
 
   // Symbols Metadata & Paytable (multipliers of total base bet)
   SYMBOLS: {
@@ -120,22 +122,14 @@ window.BBV.CONFIG = {
     },
     SCATTER: {
       id: 'SCATTER',
-      name: 'Big Bass Scatter',
+      name: 'Bonus Scatter',
       type: 'scatter',
       pays: {}
     },
-    WILD_BLUE: {
-      id: 'WILD_BLUE',
-      name: 'Blue Vegas Fisherman',
+    WILD: {
+      id: 'WILD',
+      name: 'Žvejas Wild',
       type: 'wild',
-      color: 'blue',
-      pays: {}
-    },
-    WILD_RED: {
-      id: 'WILD_RED',
-      name: 'Red Vegas Fisherman',
-      type: 'wild',
-      color: 'red',
       pays: {}
     }
   },
@@ -170,7 +164,7 @@ window.BBV.CONFIG = {
     SCATTER: 4.1 // At most 1 scatter per reel
   },
 
-  // Free Spins symbol weights (dual Blue & Red Fisherman Wilds calibrated to ~96.5% RTP)
+  // Free Spins symbol weights (single Žvejas Wild calibrated for 5-wild 4-stage trail)
   FS_WEIGHTS: {
     BOAT: 10,
     FLAMINGO: 11,
@@ -182,8 +176,7 @@ window.BBV.CONFIG = {
     Q: 26,
     J: 26,
     '10': 26,
-    WILD_BLUE: 1.26,
-    WILD_RED: 1.26
+    WILD: 2.85
   },
 
   // Win celebration thresholds (multiples of base bet)

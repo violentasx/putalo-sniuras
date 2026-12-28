@@ -27,16 +27,14 @@ window.BBV = window.BBV || {};
     autoRemaining: 0,
     autoStopOnBonus: true,
 
-    // Free Spins State
+    // Free Spins State (Single Žvejas Trail: 5->2x, 10->4x, 15->8x, 20->10x)
     inFreeSpins: false,
     isSuperFS: false,
     fsRemaining: 0,
     fsTotalSpinsPlayed: 0,
     fsTotalWin: 0,
-    blueCount: 0,
-    redCount: 0,
-    blueLevel: 0, // 0->1x, 1->2x, 2->3x, 3->10x
-    redLevel: 0,
+    wildCount: 0,
+    wildLevel: 0, // 0->1x, 1->2x, 2->4x, 3->8x, 4->10x
 
     // Pending Buy
     pendingBuyType: null, // 'standard' | 'super'
@@ -48,8 +46,8 @@ window.BBV = window.BBV || {};
   function cacheDom() {
     const ids = [
       'app', 'bg-canvas', 'fx-canvas', 'logo-marquee', 'fs-hud',
-      'trail-blue', 'trail-red', 'blue-steps', 'red-steps',
-      'blue-mult-label', 'red-mult-label', 'fs-center-pill', 'fs-mode-tag',
+      'trail-single', 'wild-steps', 'wild-levels', 'wild-mult-label', 'wild-count-label',
+      'fs-center-pill', 'fs-mode-tag',
       'fs-spins-left', 'fs-total-win', 'side-panel',
       'btn-buy-fs', 'btn-buy-super', 'btn-ante',
       'buy-fs-price', 'buy-super-price', 'ante-bet-cost', 'ante-pill',
@@ -210,8 +208,7 @@ window.BBV = window.BBV || {};
       el['fs-mode-tag'].textContent = state.isSuperFS ? 'SUPER FREE SPINS (3 WILDS)' : 'FREE SPINS';
       el['fs-spins-left'].textContent = String(state.fsRemaining);
       el['fs-total-win'].textContent = fmtEuro(state.fsTotalWin);
-      renderTrail('blue', state.blueCount, state.blueLevel);
-      renderTrail('red', state.redCount, state.redLevel);
+      renderTrail(state.wildCount, state.wildLevel);
     } else {
       el['fs-hud'].classList.add('hidden');
       el['logo-marquee'].classList.remove('hidden');
@@ -219,14 +216,15 @@ window.BBV = window.BBV || {};
     }
   }
 
-  function renderTrail(color, count, level) {
+  function renderTrail(count, level) {
     const perLevel = state.isSuperFS ? C.WILDS_PER_LEVEL_SUPER : C.WILDS_PER_LEVEL_STANDARD;
-    const totalSlots = perLevel * 3;
-    const container = el[color + '-steps'];
-    const multLabel = el[color + '-mult-label'];
-    const trailEl = el['trail-' + color];
+    const totalSlots = perLevel * C.MAX_LEVEL;
+    const container = el['wild-steps'];
+    const multLabel = el['wild-mult-label'];
+    const countLabel = el['wild-count-label'];
 
     multLabel.textContent = C.LEVEL_MULTIPLIERS[level] + '×';
+    countLabel.textContent = `${count} / ${totalSlots}`;
 
     let html = '';
     for (let i = 1; i <= totalSlots; i++) {
@@ -236,7 +234,7 @@ window.BBV = window.BBV || {};
     }
     container.innerHTML = html;
 
-    trailEl.querySelectorAll('.trail-levels span').forEach(span => {
+    el['wild-levels'].querySelectorAll('span').forEach(span => {
       const lvl = Number(span.dataset.lvl);
       span.classList.toggle('reached', level >= lvl);
     });
@@ -349,9 +347,9 @@ window.BBV = window.BBV || {};
             AUDIO.playScatterLand(scatterOrderAfterThis);
             popScatterCallout(r, row, scatterOrderAfterThis);
             if (scatterOrderAfterThis >= 3) shakeCabinet();
-          } else if (cid === 'WILD_BLUE' || cid === 'WILD_RED') {
+          } else if (cid === 'WILD') {
             getCellElement(r, row).classList.add('scatter-land');
-            AUDIO.playWildLand(cid === 'WILD_RED' ? 'red' : 'blue');
+            AUDIO.playWildLand('blue');
           }
         }
       })();
@@ -710,52 +708,43 @@ window.BBV = window.BBV || {};
         grid = mod.newGrid;
         renderGridStatic(grid);
         getCellElement(mod.hookReel, mod.hookRow).classList.add('scatter-land');
-        AUDIO.playWildLand(mod.wildType === 'WILD_RED' ? 'red' : 'blue');
+        AUDIO.playWildLand('blue');
         await wait(450);
       }
     }
 
-    // 2) Evaluate Payline Wins
+    // 2) Active Free Spins Multiplier (1x -> 2x -> 4x -> 8x -> 10x) applies to ALL subsequent wins!
+    const activeMult = C.LEVEL_MULTIPLIERS[state.wildLevel];
+
+    // Evaluate Payline Wins (multiplied by active level multiplier!)
     const { lineWins, totalLineMult } = MATH.evaluatePaylines(grid);
-    const lineWinCash = +(totalLineMult * baseBet).toFixed(2);
+    const lineWinCash = +(totalLineMult * activeMult * baseBet).toFixed(2);
 
     if (lineWinCash > 0) {
       drawPaylines(lineWins);
       AUDIO.playSmallWin();
     }
 
-    // 3) Evaluate Dual Fisherman Fish Collection (using active multipliers for this spin)
-    const activeBlueMult = C.LEVEL_MULTIPLIERS[state.blueLevel];
-    const activeRedMult = C.LEVEL_MULTIPLIERS[state.redLevel];
-    const colData = MATH.evaluateFishCollection(grid, activeBlueMult, activeRedMult);
+    // 3) Evaluate Single Žvejas Fish Money Collection
+    const colData = MATH.evaluateFishCollection(grid, activeMult);
     const collectWinCash = +(colData.totalCollectMult * baseBet).toFixed(2);
 
     if (colData.collections.length > 0) {
       await animateFishCollection(colData);
     }
 
-    // 4) Advance Blue & Red Fisherman Progressive Trails (even if 0 fish landed, wilds still count!)
+    // 4) Advance Single Žvejas Progressive Trail (5->2x, 10->4x, 15->8x, 20->10x; +10 spins each level!)
     const perLevel = state.isSuperFS ? C.WILDS_PER_LEVEL_SUPER : C.WILDS_PER_LEVEL_STANDARD;
-    const maxTrack = perLevel * 3;
+    const maxTrack = perLevel * C.MAX_LEVEL;
     const retriggers = [];
 
-    if (colData.blueWilds.length > 0 && state.blueCount < maxTrack) {
-      state.blueCount = Math.min(maxTrack, state.blueCount + colData.blueWilds.length);
-      const newBlueLevel = Math.min(3, Math.floor(state.blueCount / perLevel));
-      while (state.blueLevel < newBlueLevel) {
-        state.blueLevel++;
+    if (colData.wilds.length > 0 && state.wildCount < maxTrack) {
+      state.wildCount = Math.min(maxTrack, state.wildCount + colData.wilds.length);
+      const newLevel = Math.min(C.MAX_LEVEL, Math.floor(state.wildCount / perLevel));
+      while (state.wildLevel < newLevel) {
+        state.wildLevel++;
         state.fsRemaining += C.RETRIGGER_SPINS;
-        retriggers.push({ color: 'BLUE', mult: C.LEVEL_MULTIPLIERS[state.blueLevel] });
-      }
-    }
-
-    if (colData.redWilds.length > 0 && state.redCount < maxTrack) {
-      state.redCount = Math.min(maxTrack, state.redCount + colData.redWilds.length);
-      const newRedLevel = Math.min(3, Math.floor(state.redCount / perLevel));
-      while (state.redLevel < newRedLevel) {
-        state.redLevel++;
-        state.fsRemaining += C.RETRIGGER_SPINS;
-        retriggers.push({ color: 'RED', mult: C.LEVEL_MULTIPLIERS[state.redLevel] });
+        retriggers.push({ mult: C.LEVEL_MULTIPLIERS[state.wildLevel] });
       }
     }
 
@@ -774,15 +763,15 @@ window.BBV = window.BBV || {};
     }
 
     if (spinWin > 0) {
-      setTicker('WIN', spinWin);
+      setTicker(activeMult > 1 ? `WIN (${activeMult}×)` : 'WIN', spinWin);
     }
     updateHUD();
 
     // Celebrate Retriggers!
     for (const rt of retriggers) {
       AUDIO.playLevelUp();
-      BG.burstCoins(35);
-      await showBanner(`${rt.color} TRAIL LEVEL UP! +10 SPINS • ${rt.mult}× MULTIPLIER`, 1350);
+      BG.burstCoins(42);
+      await showBanner(`🎣 +10 FREE SPINS! SEKANTYS LAIMĖJIMAI ×${rt.mult}!`, 1450);
     }
 
     if (spinWin > 0) {
@@ -809,10 +798,8 @@ window.BBV = window.BBV || {};
     state.fsRemaining = spins;
     state.fsTotalSpinsPlayed = 0;
     state.fsTotalWin = 0;
-    state.blueCount = 0;
-    state.redCount = 0;
-    state.blueLevel = 0;
-    state.redLevel = 0;
+    state.wildCount = 0;
+    state.wildLevel = 0;
 
     BG.setMode(isSuper ? 'super' : 'bonus');
     AUDIO.setMusicMode('bonus');
@@ -823,8 +810,8 @@ window.BBV = window.BBV || {};
       kicker: isSuper ? 'VIP SUPER BONUS TRIGGERED!' : 'CONGRATULATIONS!',
       title: `${spins} ${isSuper ? 'SUPER ' : ''}FREE SPINS`,
       body: isSuper
-        ? 'SUPER MODE: Only 3 Blue or Red Fishermen needed per level to retrigger +10 Spins & 2× → 3× → 10× multipliers!'
-        : 'Collect 4 Blue or Red Fishermen on their independent trails for +10 Free Spins and 2× → 3× → 10× multipliers!',
+        ? 'SUPER MODE: Kas 3 Žvejai prideda +10 sukimų ir kelia visų laimėjimų daugiklį: 2× → 4× → 8× → 10×!'
+        : 'Rink Žvejus! Kas 5 Žvejai prideda +10 Free Spins ir kelia visų sekančių laimėjimų daugiklį: 2× → 4× → 8× → 10×!',
       coins: true,
       cta: 'START FREE SPINS'
     });
@@ -872,7 +859,7 @@ window.BBV = window.BBV || {};
     const bet = getBaseBet();
     el['pt-current-bet'].textContent = fmtEuro(bet);
 
-    const order = ['BOAT', 'FLAMINGO', 'ROD', 'TACKLE', 'FISH', 'A', 'K', 'Q', 'J', '10', 'SCATTER', 'WILD_BLUE', 'WILD_RED'];
+    const order = ['BOAT', 'FLAMINGO', 'ROD', 'TACKLE', 'FISH', 'A', 'K', 'Q', 'J', '10', 'SCATTER', 'WILD'];
     el['paytable-grid'].innerHTML = order.map(id => {
       const sym = C.SYMBOLS[id];
       let rowsHtml = '';
@@ -957,8 +944,8 @@ window.BBV = window.BBV || {};
 
     el['buy-modal-title'].textContent = isSuper ? 'BUY SUPER FREE SPINS' : 'BUY FREE SPINS';
     el['buy-modal-desc'].textContent = isSuper
-      ? 'Instantly trigger Super Free Spins (3, 4, or 5 Scatters)! Only 3 Wilds per color needed to retrigger +10 Spins & up to 10× multipliers.'
-      : 'Instantly trigger Standard Free Spins (3, 4, or 5 Scatters) with Dual Blue & Red Fishermen trails and Money Fish up to 1,000×!';
+      ? 'Iškart paleisk Super Free Spins (3, 4 arba 5 Scatter)! Kas 3 Žvejai prideda +10 sukimų ir kelia daugiklį: 2× → 4× → 8× → 10×.'
+      : 'Iškart paleisk Free Spins (3, 4 arba 5 Scatter)! Kas 5 Žvejai prideda +10 sukimų ir kelia visų laimėjimų daugiklį: 2× → 4× → 8× → 10×!';
     el['buy-modal-price'].textContent = fmtEuro(price);
 
     const canAfford = state.balance >= price;
